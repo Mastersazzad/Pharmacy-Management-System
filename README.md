@@ -8,7 +8,7 @@ A C# Windows Forms application for managing shop inventory, ordering medicines, 
 
 1. Download the ZIP and extract it, or clone this repository. Install Visual Studio on Windows with the **.NET desktop development** workload and **.NET Framework 4.8 targeting pack**.
 2. In SQL Server Management Studio, connect with Windows Authentication to a SQL Server instance where you can create a database. Use a **fresh demo instance** with no existing `PharmacyManagement` database. The current script creates missing tables but does not migrate older schemas or reset existing passwords.
-3. Open [database/PharmacySetup.sql](database/PharmacySetup.sql) and execute the whole file. The root and Visual Studio project contain identical copies. Run only one copy. The old `UpgradeShops.sql` is for an earlier version.
+3. Open [database/PharmacySetup.sql](database/PharmacySetup.sql) and execute the whole file. Visual Studio links to this same file under **database**.
 4. Confirm that the new database contains **Users, Medicines, Orders, OrderDetails and Reviews**. A fresh installation includes six accounts, nine medicines, three orders, four order lines and three reviews.
 5. Open [WFAPharmacyManagement.sln](WFAPharmacyManagement/WFAPharmacyManagement.sln). In [App.config](WFAPharmacyManagement/WFAPharmacyManagement/App.config#L5), change `Data Source=localhost` only if your instance has a different name, such as `.\SQLEXPRESS`. Keep `Initial Catalog=PharmacyManagement` and `Integrated Security=True`.
 6. Build the solution and press **F5**. Use the demo passwords supplied separately with the submission. Use sample data only.

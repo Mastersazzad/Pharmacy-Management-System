@@ -151,7 +151,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-    <None Include="PharmacySetup.sql" />
+    <None Include="..\..\database\PharmacySetup.sql">
+      <Link>database\PharmacySetup.sql</Link>
+    </None>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
