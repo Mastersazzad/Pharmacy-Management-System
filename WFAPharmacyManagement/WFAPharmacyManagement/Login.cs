@@ -9,6 +9,11 @@ namespace WFAPharmacyManagement
         public Login()
         {
             InitializeComponent();
+            BackColor = Views.Page;
+            panel1.BackColor = Views.Page;
+            txtLoginInterface.BackColor = Views.Page;
+            Views.StyleButton(btnLogin);
+            Views.StyleButton(btnRegister);
             AcceptButton = btnLogin;
             if (DataAccess.Users.Rows.Count == 0)
             {

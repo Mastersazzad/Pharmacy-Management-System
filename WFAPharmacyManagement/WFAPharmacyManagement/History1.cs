@@ -20,5 +20,21 @@ namespace WFAPharmacyManagement
         {
             if (shop!=null) orders.DataSource=shop.Orders("");
         }
+
+        private void OpenReviews()
+        {
+            DataRow order = Views.Selected(orders);
+            DataTable items = shop.PurchasedItems(order["Order ID"].ToString());
+            if (items.Rows.Count == 0)
+            {
+                MessageBox.Show("No medicine details were saved for this order.");
+                return;
+            }
+
+            using (ReviewForm form = new ReviewForm(shop, items))
+            {
+                form.ShowDialog(FindForm());
+            }
+        }
     }
 }

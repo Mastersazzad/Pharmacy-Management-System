@@ -18,8 +18,8 @@ namespace WFAPharmacyManagement
             }
             using (var document=Create(items))
             using (var window=new Form { Text="Invoice " + id, Width=850, Height=700,
-                StartPosition=FormStartPosition.CenterParent })
-            using (var preview=new PrintPreviewControl { Dock=DockStyle.Fill, Document=document, AutoZoom=true })
+                BackColor=Views.Page, Font=Views.Body, StartPosition=FormStartPosition.CenterParent })
+            using (var preview=new PrintPreviewControl { BackColor=Views.Header, Dock=DockStyle.Fill, Document=document, AutoZoom=true })
             {
                 if (!document.PrinterSettings.IsValid)
                     throw new InvalidOperationException("Install a printer or Microsoft Print to PDF to preview this invoice.");
@@ -49,12 +49,12 @@ namespace WFAPharmacyManagement
                 Rectangle b=e.MarginBounds;
                 if (b.Width<450 || b.Height<330) throw new InvalidOperationException("Choose A4 or Letter paper.");
                 int x=b.Left,y=b.Top;
-                using (var title=new Font("Segoe UI",18,FontStyle.Bold))
-                using (var body=new Font("Segoe UI",10))
-                using (var bold=new Font("Segoe UI",10,FontStyle.Bold))
+                using (var title=new Font(Views.Family,18,FontStyle.Bold))
+                using (var body=new Font(Views.Family,10))
+                using (var bold=new Font(Views.Family,10,FontStyle.Bold))
                 using (var right=new StringFormat { Alignment=StringAlignment.Far })
                 {
-                    g.DrawString("Pharmacy invoice",title,Brushes.MidnightBlue,x,y);
+                    g.DrawString("Pharmacy invoice",title,Brushes.Black,x,y);
                     g.DrawString("Page " + (++page),body,Brushes.Black,b.Right,y+6,right);
                     y+=46;
                     g.DrawString("Order " + order["orderId"] + "     " + order["placedUtc"] + " UTC",bold,Brushes.Black,x,y);

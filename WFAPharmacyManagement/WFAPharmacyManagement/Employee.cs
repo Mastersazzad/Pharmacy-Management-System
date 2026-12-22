@@ -13,6 +13,12 @@ namespace WFAPharmacyManagement
         public Employee()
         {
             InitializeComponent();
+            BackColor = Views.Page;
+            Views.StyleGrid(dgvStaff);
+            Views.StyleButton(btnSave);
+            Views.StyleButton(btnClear);
+            Views.StyleButton(btnDelete);
+            Views.StyleButton(btnShowDetails);
             dgvStaff.AutoGenerateColumns = false;
             txtMobile.MaxLength = 32;
             cmbGender.DropDownStyle = ComboBoxStyle.DropDownList;

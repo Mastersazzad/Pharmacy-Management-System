@@ -8,6 +8,38 @@ namespace WFAPharmacyManagement
 {
     internal static class Views
     {
+        // Shared colours and type from the original dashboard and login screen.
+        internal static readonly Color Header = Color.FromArgb(41, 39, 40);
+        internal static readonly Color Page = Color.PapayaWhip;
+        internal const string Family = "Century Gothic";
+        internal static readonly Font Body = new Font(Family, 10F);
+        internal static readonly Font Bold = new Font(Family, 10.2F, FontStyle.Bold);
+        internal static readonly Font GridFont = new Font(Family, 9F);
+
+        internal static void StyleButton(Button button)
+        {
+            button.Font = Bold;
+            button.ForeColor = Color.Black;
+            button.FlatStyle = FlatStyle.Standard;
+            button.UseVisualStyleBackColor = true;
+        }
+
+        internal static void StyleGrid(DataGridView grid)
+        {
+            grid.ForeColor = Color.Black;
+            grid.DefaultCellStyle.ForeColor = Color.Black;
+            grid.DefaultCellStyle.BackColor = Color.White;
+            grid.Font = GridFont;
+            grid.DefaultCellStyle.Font = GridFont;
+            grid.ColumnHeadersDefaultCellStyle.Font = GridFont;
+            grid.EnableHeadersVisualStyles = true;
+            grid.BackgroundColor = SystemColors.AppWorkspace;
+            grid.BorderStyle = BorderStyle.FixedSingle;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            grid.DefaultCellStyle.SelectionBackColor = SystemColors.Highlight;
+            grid.DefaultCellStyle.SelectionForeColor = SystemColors.HighlightText;
+        }
+
         internal static void Try(Action work)
         {
             try { work(); }
@@ -16,16 +48,15 @@ namespace WFAPharmacyManagement
 
         internal static Button ActionButton(string text, Action action)
         {
-            var button = new Button { Text = text, BackColor = Color.FromArgb(29,75,81),
-                ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
-            button.FlatAppearance.BorderSize = 0;
+            var button = new Button { Text = text };
+            StyleButton(button);
             button.Click += (s,e) => Try(action);
             return button;
         }
 
         internal static Label Caption(string text)
         {
-            return new Label { Text = text, ForeColor = Color.FromArgb(38,52,66), AutoEllipsis = true,
+            return new Label { Text = text, ForeColor = Color.Black, Font = Bold, AutoEllipsis = true,
                 TextAlign = ContentAlignment.MiddleLeft };
         }
 
@@ -43,9 +74,9 @@ namespace WFAPharmacyManagement
 
         internal static void Layout(Control host, params Control[] rows)
         {
-            host.Font = new Font("Segoe UI", 9);
+            host.Font = Body;
             var page = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = rows.Length,
-                BackColor = Color.FromArgb(249,247,241), Padding = new Padding(6) };
+                BackColor = Page, Padding = new Padding(6) };
             foreach (Control row in rows)
             {
                 bool grid = row is DataGridView;
@@ -60,13 +91,10 @@ namespace WFAPharmacyManagement
         internal static DataGridView Grid()
         {
             var grid = new DataGridView { AllowUserToAddRows=false, AllowUserToDeleteRows=false,
-                ReadOnly=true, MultiSelect=false, RowHeadersVisible=false, BackgroundColor=Color.White,
-                BorderStyle=BorderStyle.None, SelectionMode=DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill, EnableHeadersVisualStyles=false };
-            grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(31,53,71);
-            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.AliceBlue;
-            grid.DefaultCellStyle.SelectionBackColor = Color.Teal;
+                ReadOnly=true, MultiSelect=false, RowHeadersVisible=false,
+                SelectionMode=DataGridViewSelectionMode.FullRowSelect,
+                AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill };
+            StyleGrid(grid);
             grid.DataBindingComplete += (s,e) => {
                 foreach (DataGridViewColumn col in grid.Columns)
                 {

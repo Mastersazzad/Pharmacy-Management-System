@@ -166,5 +166,87 @@ namespace WFAPharmacyManagement
                 JOIN dbo.OrderDetails d ON o.orderId=d.orderId WHERE " + Scope +
                 " AND o.orderId=@p0 AND d.unitPrice IS NOT NULL ORDER BY d.medicineId",order);
         }
+
+        internal DataTable PurchasedItems(string orderId)
+        {
+            if (!Customer) throw new UnauthorizedAccessException();
+            return Run(@"SELECT d.medicineId AS ID, COALESCE(d.medicineName,m.medicineName)
+                         + N'  /  ' + d.medicineId AS Item
+                         FROM dbo.OrderDetails d JOIN dbo.Orders o ON o.orderId=d.orderId
+                         JOIN dbo.Medicines m ON m.medicineId=d.medicineId
+                         WHERE o.staffId=@me AND o.orderId=@p0 ORDER BY Item",orderId);
+        }
+
+        internal bool Bought(string medicineId)
+        {
+            if (!Customer) return false;
+
+            string sql = @"SELECT TOP 1 o.orderId
+                           FROM dbo.Orders o
+                           JOIN dbo.OrderDetails d ON o.orderId = d.orderId
+                           WHERE o.staffId = @me AND d.medicineId = @p0";
+
+            return Run(sql, medicineId).Rows.Count > 0;
+        }
+
+        internal DataTable Feedback(string medicineId)
+        {
+            if (!Customer) throw new UnauthorizedAccessException();
+
+            string sql = @"SELECT CASE WHEN staffId = @me THEN 'You' ELSE 'Customer' END AS Reviewer,
+                                  rating AS Rating, reviewText AS Review, createdUtc AS Posted
+                           FROM dbo.Reviews
+                           WHERE medicineId = @p0
+                           ORDER BY createdUtc DESC, reviewId DESC";
+
+            return Run(sql, medicineId);
+        }
+
+        internal void SaveReview(string medicineId, int stars, string text, bool edit)
+        {
+            if (!Customer) throw new UnauthorizedAccessException();
+            if (stars < 1 || stars > 5)
+                throw new ArgumentException("Choose a rating from 1 to 5.");
+            if (string.IsNullOrWhiteSpace(text) || text.Trim().Length > 500)
+                throw new ArgumentException("Write a review of 1 to 500 characters.");
+            if (!Bought(medicineId))
+                throw new InvalidOperationException("Only customers who bought this medicine can review it.");
+
+            // @me is the logged-in customer. The other parameters are the medicine, stars and comment.
+            string sql;
+            if (edit)
+            {
+                sql = @"UPDATE dbo.Reviews SET rating = @p1, reviewText = @p2
+                        WHERE staffId = @me AND medicineId = @p0;
+                        SELECT @@ROWCOUNT AS Saved;";
+            }
+            else
+            {
+                sql = @"INSERT INTO dbo.Reviews (staffId, medicineId, rating, reviewText)
+                        VALUES (@me, @p0, @p1, @p2);
+                        SELECT @@ROWCOUNT AS Saved;";
+            }
+
+            try
+            {
+                DataTable result = Run(sql, medicineId, stars, text.Trim());
+                if ((int)result.Rows[0]["Saved"] == 0)
+                    throw new InvalidOperationException("Review removed. Reopen Reviews.");
+            }
+            catch (SqlException ex)
+            {
+                if (ex.Number == 2601 || ex.Number == 2627)
+                    throw new InvalidOperationException("You already reviewed this medicine. Reopen Reviews to edit it.");
+                throw;
+            }
+        }
+
+        internal void DeleteReview(string medicineId)
+        {
+            if (!Customer) throw new UnauthorizedAccessException();
+
+            Run(@"DELETE FROM dbo.Reviews WHERE staffId = @me AND medicineId = @p0;
+                  SELECT @@ROWCOUNT AS Removed;", medicineId);
+        }
     }
 }

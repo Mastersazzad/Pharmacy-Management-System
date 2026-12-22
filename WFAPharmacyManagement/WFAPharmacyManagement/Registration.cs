@@ -15,12 +15,13 @@ namespace WFAPharmacyManagement
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
-            Font = new Font("Century Gothic", 10);
+            Font = Views.Body;
+            BackColor = Views.Page;
             ClientSize = new Size(400, 325);
 
             Label title = new Label();
             title.Text = DataAccess.Users.Rows.Count == 0 ? "Set up Super Admin" : "Register as Customer";
-            title.BackColor = Color.FromArgb(41, 39, 40);
+            title.BackColor = Views.Header;
             title.ForeColor = Color.White;
             title.TextAlign = ContentAlignment.MiddleCenter;
             title.Font = new Font(Font.FontFamily, 14, FontStyle.Bold);
@@ -38,6 +39,8 @@ namespace WFAPharmacyManagement
             Button register = new Button { Text = "Register" };
             register.SetBounds(265, 265, 110, 36);
             register.Click += btnRegister_Click;
+            Views.StyleButton(cancel);
+            Views.StyleButton(register);
             Controls.Add(cancel);
             Controls.Add(register);
             AcceptButton = register;
@@ -46,7 +49,7 @@ namespace WFAPharmacyManagement
 
         private TextBox AddField(string caption, int top)
         {
-            Label label = new Label { Text = caption, AutoSize = true };
+            Label label = new Label { Text = caption, Font = Views.Bold, AutoSize = true };
             label.Location = new Point(15, top + 3);
             TextBox input = new TextBox();
             input.SetBounds(180, top, 195, 28);

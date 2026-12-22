@@ -17,7 +17,11 @@ namespace WFAPharmacyManagement
         public Main1()
         {
             InitializeComponent();
-            txtLoggedPerson.ForeColor = Color.White;
+            txtLoggedPerson.Enabled = true;
+            txtLoggedPerson.ReadOnly = true;
+            txtLoggedPerson.TabStop = false;
+            txtLoggedPerson.BackColor = Views.Header;
+            txtLoggedPerson.ForeColor = Views.Page;
             foreach (Control page in new Control[] { cart2, history13 })
             {
                 page.Bounds = new Rectangle(panel1.Right + 8, panel2.Bottom + 8,

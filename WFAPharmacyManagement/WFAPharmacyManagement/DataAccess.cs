@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -55,8 +55,7 @@ namespace WFAPharmacyManagement
                     connection.Open();
                     transaction = connection.BeginTransaction();
 
-                    UpdateTable(connection, transaction, Users,
-                        "SELECT staffId, staffName, passwordHash, mobile, type, gender FROM dbo.Users");
+                    SaveUsers(connection, transaction);
 
                     transaction.Commit();
                     data.AcceptChanges();
@@ -76,25 +75,35 @@ namespace WFAPharmacyManagement
             }
         }
 
-        private static void UpdateTable(SqlConnection connection, SqlTransaction transaction,
-            DataTable table, string query)
+        // The login ID is unique and immutable. SQL Server assigns the numeric identity.
+        private static void SaveUsers(SqlConnection connection, SqlTransaction transaction)
         {
-            using (SqlDataAdapter adapter = new SqlDataAdapter(query, connection))
+            using (var adapter = new SqlDataAdapter())
             {
-                adapter.SelectCommand.Transaction = transaction;
-                using (SqlCommandBuilder builder = new SqlCommandBuilder(adapter))
-                {
-                    builder.ConflictOption = ConflictOption.OverwriteChanges;
-                    adapter.InsertCommand = builder.GetInsertCommand();
-                    adapter.UpdateCommand = builder.GetUpdateCommand();
-                    adapter.DeleteCommand = builder.GetDeleteCommand();
+                adapter.InsertCommand = new SqlCommand(
+                    @"INSERT INTO dbo.Users (staffId, staffName, passwordHash, mobile, type, gender)
+                      VALUES (@staffId, @staffName, @passwordHash, @mobile, @type, @gender)",
+                    connection, transaction);
+                adapter.UpdateCommand = new SqlCommand(
+                    @"UPDATE dbo.Users SET staffName=@staffName, passwordHash=@passwordHash,
+                      mobile=@mobile, type=@type, gender=@gender WHERE staffId=@staffId",
+                    connection, transaction);
+                adapter.DeleteCommand = new SqlCommand(
+                    "DELETE FROM dbo.Users WHERE staffId=@staffId", connection, transaction);
 
-                    adapter.InsertCommand.Transaction = transaction;
-                    adapter.UpdateCommand.Transaction = transaction;
-                    adapter.DeleteCommand.Transaction = transaction;
-                    adapter.AcceptChangesDuringUpdate = false;
-                    adapter.Update(table);
+                foreach (var command in new[] { adapter.InsertCommand, adapter.UpdateCommand })
+                {
+                    command.Parameters.Add("@staffId", SqlDbType.NVarChar, 32, "staffId");
+                    command.Parameters.Add("@staffName", SqlDbType.NVarChar, 100, "staffName");
+                    command.Parameters.Add("@passwordHash", SqlDbType.NVarChar, 200, "passwordHash");
+                    command.Parameters.Add("@mobile", SqlDbType.NVarChar, 32, "mobile");
+                    command.Parameters.Add("@type", SqlDbType.NVarChar, 32, "type");
+                    command.Parameters.Add("@gender", SqlDbType.NVarChar, 16, "gender");
                 }
+                adapter.DeleteCommand.Parameters.Add("@staffId", SqlDbType.NVarChar, 32, "staffId")
+                    .SourceVersion = DataRowVersion.Original;
+                adapter.AcceptChangesDuringUpdate = false;
+                adapter.Update(Users);
             }
         }
 
