@@ -87,7 +87,3 @@ If the app cannot open local data, close any other running copy and check that y
 - Tahmid Ul Islam
 - Sajjad Al Zaber
 - Julia Akter
-
-## Original project
-
-Adapted from coursework at American International University-Bangladesh.
