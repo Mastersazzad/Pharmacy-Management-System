@@ -33,6 +33,17 @@ namespace WFAPharmacyManagement
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtEmployeeId.Text) || txtPassword.Text.Length == 0)
+{
+    MessageBox.Show("Enter both your user ID and password.");
+
+    if (string.IsNullOrWhiteSpace(txtEmployeeId.Text))
+        txtEmployeeId.Focus();
+    else
+        txtPassword.Focus();
+
+    return;
+}
             DataRow user = DataAccess.Login(txtEmployeeId.Text, txtPassword.Text);
             txtPassword.Clear();
             if (user == null)
