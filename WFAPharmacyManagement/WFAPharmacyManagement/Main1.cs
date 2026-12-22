@@ -17,8 +17,18 @@ namespace WFAPharmacyManagement
         public Main1()
         {
             InitializeComponent();
+            txtLoggedPerson.ForeColor = Color.White;
+            foreach (Control page in new Control[] { cart2, history13 })
+            {
+                page.Bounds = new Rectangle(panel1.Right + 8, panel2.Bottom + 8,
+                    ClientSize.Width - panel1.Width - 16, ClientSize.Height - panel2.Height - 16);
+                page.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top | AnchorStyles.Bottom;
+            }
             panelSide.Height = btnCart.Height;
             panelSide.Top = btnCart.Top;
+            Views.Try(cart2.Reload);
+            cart2.Visible = true;
+            history13.Visible = false;
             cart2.BringToFront();
         }
 
@@ -44,6 +54,9 @@ namespace WFAPharmacyManagement
         {
             panelSide.Height = btnCart.Height;
             panelSide.Top = btnCart.Top;
+            Views.Try(cart2.Reload);
+            cart2.Visible = true;
+            history13.Visible = false;
             cart2.BringToFront();
         }
 
@@ -51,6 +64,9 @@ namespace WFAPharmacyManagement
         {
             panelSide.Height = btnHistory.Height;
             panelSide.Top = btnHistory.Top;
+            Views.Try(history13.Reload);
+            cart2.Visible = false;
+            history13.Visible = true;
             history13.BringToFront();
         }
 
@@ -58,6 +74,9 @@ namespace WFAPharmacyManagement
         {
             panelSide.Height = btnCart.Height;
             panelSide.Top = btnCart.Top;
+            Views.Try(cart2.Reload);
+            cart2.Visible = true;
+            history13.Visible = false;
             cart2.BringToFront();
         }
 

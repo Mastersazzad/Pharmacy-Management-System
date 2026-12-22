@@ -14,16 +14,29 @@ namespace WFAPharmacyManagement
     {
         
 
+        private Shop shop;
+
         public Main()
         {
             InitializeComponent();
+            txtLoggedPerson.ForeColor = Color.White;
+            foreach (Control page in new Control[] { employee1, history1, medicine1 })
+            {
+                page.Bounds = new Rectangle(panel1.Right + 8, panel2.Bottom + 8,
+                    ClientSize.Width - panel1.Width - 16, ClientSize.Height - panel2.Height - 16);
+                page.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top | AnchorStyles.Bottom;
+            }
             panelSide.Height = btnEmployee.Height;
             panelSide.Top = btnEmployee.Top;
+            employee1.Visible = true;
+            history1.Visible = false;
+            medicine1.Visible = false;
             employee1.BringToFront();
         }
 
         public Main(DataRow user) : this()
         {
+            shop = new Shop(user);
             Text = btnOfficer.Text = user["type"].ToString();
             txtLoggedPerson.Text = "Welcome, " + user["staffName"];
             if (btnOfficer.Text == "Super Admin")
@@ -41,6 +54,9 @@ namespace WFAPharmacyManagement
         {
             panelSide.Height = btnEmployee.Height;
             panelSide.Top = btnEmployee.Top;
+            employee1.Visible = true;
+            history1.Visible = false;
+            medicine1.Visible = false;
             employee1.BringToFront();
         }
 
@@ -48,6 +64,10 @@ namespace WFAPharmacyManagement
         {
             panelSide.Height = btnMedicine.Height;
             panelSide.Top = btnMedicine.Top;
+            Views.Try(() => medicine1.Open(shop));
+            employee1.Visible = false;
+            history1.Visible = false;
+            medicine1.Visible = true;
             medicine1.BringToFront();
         }
 
@@ -55,6 +75,10 @@ namespace WFAPharmacyManagement
         {
             panelSide.Height = btnHistory.Height;
             panelSide.Top = btnHistory.Top;
+            Views.Try(() => history1.Open(shop));
+            employee1.Visible = false;
+            history1.Visible = true;
+            medicine1.Visible = false;
             history1.BringToFront();
         }
 

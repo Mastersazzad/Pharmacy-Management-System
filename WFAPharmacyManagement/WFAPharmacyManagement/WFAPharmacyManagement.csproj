@@ -48,6 +48,9 @@
   </ItemGroup>
   <ItemGroup>
 
+    <Compile Include="Shop.cs" />
+    <Compile Include="Views.cs" />
+    <Compile Include="InvoicePreview.cs" />
     <Compile Include="DataAccess.cs" />
     <Compile Include="Registration.cs"><SubType>Form</SubType></Compile>
     <Compile Include="Employee.cs">

@@ -11,10 +11,8 @@ namespace WFAPharmacyManagement
     static class DataAccess
     {
         private static readonly DataSet data = new DataSet("Pharmacy");
-        private static readonly string connectionString = ConfigurationManager.ConnectionStrings["PharmacyDB"].ConnectionString;
+        internal static readonly string ConnectionString = ConfigurationManager.ConnectionStrings["PharmacyDB"].ConnectionString;
         public static readonly DataTable Users = data.Tables.Add("Users");
-        public static readonly DataTable Medicines = data.Tables.Add("Medicines");
-        public static readonly DataTable Orders = data.Tables.Add("Orders");
 
         static DataAccess()
         {
@@ -26,26 +24,14 @@ namespace WFAPharmacyManagement
             Users.Columns.Add("gender");
             Users.PrimaryKey = new[] { Users.Columns["staffId"] };
 
-            Medicines.Columns.Add("medicineId");
-            Medicines.Columns.Add("medicineName");
-            Medicines.Columns.Add("pricePerPiece", typeof(decimal));
-            Medicines.PrimaryKey = new[] { Medicines.Columns["medicineId"] };
-
-            Orders.Columns.Add("orderId");
-            Orders.Columns.Add("staffId");
-            Orders.Columns.Add("staffName");
-            Orders.Columns.Add("sales", typeof(decimal));
-            Orders.PrimaryKey = new[] { Orders.Columns["orderId"] };
         }
 
         public static void Load()
         {
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (SqlConnection connection = new SqlConnection(ConnectionString))
             {
                 connection.Open();
                 FillTable(connection, Users, "SELECT staffId, staffName, passwordHash, mobile, type, gender FROM dbo.Users");
-                FillTable(connection, Medicines, "SELECT medicineId, medicineName, pricePerPiece FROM dbo.Medicines");
-                FillTable(connection, Orders, "SELECT orderId, staffId, staffName, sales FROM dbo.Orders");
             }
             data.AcceptChanges();
         }
@@ -61,7 +47,7 @@ namespace WFAPharmacyManagement
 
         public static bool Save()
         {
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using (SqlConnection connection = new SqlConnection(ConnectionString))
             {
                 SqlTransaction transaction = null;
                 try
@@ -71,10 +57,6 @@ namespace WFAPharmacyManagement
 
                     UpdateTable(connection, transaction, Users,
                         "SELECT staffId, staffName, passwordHash, mobile, type, gender FROM dbo.Users");
-                    UpdateTable(connection, transaction, Medicines,
-                        "SELECT medicineId, medicineName, pricePerPiece FROM dbo.Medicines");
-                    UpdateTable(connection, transaction, Orders,
-                        "SELECT orderId, staffId, staffName, sales FROM dbo.Orders");
 
                     transaction.Commit();
                     data.AcceptChanges();
@@ -114,13 +96,6 @@ namespace WFAPharmacyManagement
                     adapter.Update(table);
                 }
             }
-        }
-
-        public static string NextId(DataTable table, string prefix)
-        {
-            int last = table.AsEnumerable().Select(row => int.Parse(row[0].ToString().Substring(1)))
-                            .DefaultIfEmpty(0).Max();
-            return prefix + (last + 1).ToString("D4");
         }
 
         public static DataView Search(DataTable table, string column, string text)

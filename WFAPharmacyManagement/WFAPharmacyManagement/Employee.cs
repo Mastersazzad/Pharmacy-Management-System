@@ -62,6 +62,11 @@ namespace WFAPharmacyManagement
             }
 
             string role = selected == currentUser ? "Super Admin" : cmbType.Text;
+            if (selected != null && role != selected["type"].ToString() && selected["type"].ToString()=="Admin")
+            {
+                MessageBox.Show("Keep shop accounts as Admin to preserve shop ownership.");
+                return;
+            }
             string hash = keepPassword ? selected["passwordHash"].ToString() : DataAccess.HashPassword(passwordText);
             DataRow row = selected ?? DataAccess.Users.NewRow();
             row.ItemArray = new object[] { id, name, hash, txtMobile.Text.Trim(), role, cmbGender.Text };
@@ -77,9 +82,9 @@ namespace WFAPharmacyManagement
         {
             if (currentUser == null || currentUser["type"].ToString() != "Super Admin" || dgvStaff.CurrentRow == null) return;
             DataRow row = ((DataRowView)dgvStaff.CurrentRow.DataBoundItem).Row;
-            if (row == currentUser || DataAccess.Orders.AsEnumerable().Any(order => order["staffId"].Equals(row["staffId"])))
+            if (row == currentUser)
             {
-                MessageBox.Show("You cannot delete your own account or an account with orders.");
+                MessageBox.Show("You cannot delete your own account.");
                 return;
             }
             if (MessageBox.Show("Delete " + row["staffId"] + "?", "Accounts", MessageBoxButtons.YesNo) != DialogResult.Yes) return;

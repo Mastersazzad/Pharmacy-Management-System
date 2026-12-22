@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Windows.Forms;
@@ -7,151 +8,69 @@ namespace WFAPharmacyManagement
 {
     public partial class Cart : UserControl
     {
-        private readonly DataTable cart = new DataTable();
-        private DataRow customer;
-        private DataRow medicine;
+        private Shop shop;
+        private readonly CatalogueView list = new CatalogueView();
+        private readonly DataTable lines = new DataTable();
+        private readonly DataGridView cart = Views.Grid();
+        private readonly NumericUpDown quantity = new NumericUpDown { Minimum=1, Maximum=1000000, Value=1 };
+        private readonly Label total = Views.Caption("Total: 0.00");
 
         public Cart()
         {
             InitializeComponent();
-            dgvMedicine.AutoGenerateColumns = false;
-            dgvCart.AutoGenerateColumns = false;
-            cart.Columns.Add("medicineId");
-            cart.Columns.Add("medicineName");
-            cart.Columns.Add("pricePerPiece", typeof(decimal));
-            cart.Columns.Add("quantity", typeof(int));
-            cart.Columns.Add("totalPrice", typeof(decimal));
-            cart.PrimaryKey = new[] { cart.Columns["medicineId"] };
-            dgvCart.DataSource = cart;
-            PopulateGridView();
-            UpdateTotal();
+            lines.Columns.Add("ID");
+            lines.Columns.Add("Medicine");
+            lines.Columns.Add("Shop");
+            lines.Columns.Add("Price",typeof(decimal));
+            lines.Columns.Add("Quantity",typeof(int));
+            lines.Columns.Add("Subtotal",typeof(decimal),"Price * Quantity");
+            lines.PrimaryKey = new[] { lines.Columns["ID"] };
+            cart.DataSource=lines;
         }
 
         public void SetCustomer(DataRow user)
         {
-            customer = user;
-            txtStaffName.Text = user["staffName"].ToString();
-            txtOrderId.Text = DataAccess.NextId(DataAccess.Orders, "O");
+            shop=new Shop(user);
+            Reload();
         }
 
-        private void PopulateGridView()
-        {
-            dgvMedicine.DataSource = DataAccess.Search(DataAccess.Medicines, "medicineName", txtSearch.Text);
-        }
+        internal void Reload() { if (shop!=null) list.Load(shop); }
 
-        private void ClearAll()
+        private void Add()
         {
-            medicine = null;
-            txtMedicineName.Clear();
-            txtPricePerPiece.Clear();
-            txtQuantity.Clear();
-            txtTotalPrice.Clear();
-            txtSearch.Clear();
+            DataRow item=Views.Selected(list.Grid);
+            int qty=(int)quantity.Value;
+            if (qty>(int)item["Stock"]) throw new InvalidOperationException("Only " + item["Stock"] + " in stock.");
+            if (lines.Rows.Count>0 && !lines.Rows[0]["Shop"].Equals(item["Shop"]))
+                throw new InvalidOperationException("Finish or clear the current shop's order first.");
+            var row=lines.Rows.Find(item["ID"]);
+            bool insert=row==null;
+            if (insert) row=lines.NewRow();
+            foreach (var key in new[] {"ID","Medicine","Shop","Price"}) row[key]=item[key];
+            row["Quantity"]=qty;
+            if (insert) lines.Rows.Add(row);
             UpdateTotal();
         }
 
-        private void txtSearch_TextChanged(object sender, EventArgs e)
+        private void UpdateTotal()
         {
-            PopulateGridView();
+            total.Text="Total: " + lines.AsEnumerable().Sum(r=>(decimal)r["Subtotal"]).ToString("N2");
         }
 
-        private void btnShowDetails_Click(object sender, EventArgs e)
+        private void Confirm()
         {
-            txtSearch.Clear();
-            PopulateGridView();
-        }
-
-        private void dgvMedicine_DoubleClick(object sender, EventArgs e)
-        {
-            if (dgvMedicine.CurrentRow == null) return;
-            medicine = ((DataRowView)dgvMedicine.CurrentRow.DataBoundItem).Row;
-            txtMedicineName.Text = medicine["medicineName"].ToString();
-            txtPricePerPiece.Text = medicine["pricePerPiece"].ToString();
-            txtQuantity.Text = "1";
-            txtTotalPrice.Text = txtPricePerPiece.Text;
-        }
-
-        private bool Calculate(out int quantity)
-        {
-            if (!int.TryParse(txtQuantity.Text, out quantity) || quantity <= 0 || medicine == null)
-            {
-                MessageBox.Show("Double-click a medicine and enter a positive whole quantity.");
-                return false;
-            }
-            txtTotalPrice.Text = ((decimal)medicine["pricePerPiece"] * quantity).ToString("0.00");
-            return true;
-        }
-
-        private void btnCaculate_Click(object sender, EventArgs e)
-        {
-            int quantity;
-            Calculate(out quantity);
-        }
-
-        private void btnAdd_Click(object sender, EventArgs e)
-        {
-            int quantity;
-            if (!Calculate(out quantity)) return;
-            decimal price = (decimal)medicine["pricePerPiece"];
-            DataRow row = cart.Rows.Find(medicine["medicineId"]);
-            if (row == null)
-                cart.Rows.Add(medicine["medicineId"], medicine["medicineName"], price, quantity, price * quantity);
-            else
-            {
-                row["quantity"] = quantity;
-                row["totalPrice"] = price * quantity;
-            }
-            ClearAll();
-        }
-
-        private void btnDelete_Click(object sender, EventArgs e)
-        {
-            if (dgvCart.CurrentRow == null) return;
-            cart.Rows.Remove(((DataRowView)dgvCart.CurrentRow.DataBoundItem).Row);
-            ClearAll();
-        }
-
-        private void btnClear_Click(object sender, EventArgs e)
-        {
-            ClearAll();
-        }
-
-        private void btnShowDetails1_Click(object sender, EventArgs e)
-        {
-            dgvCart.Refresh();
+            if (lines.Rows.Count==0) throw new InvalidOperationException("Add a medicine before confirming.");
+            if (MessageBox.Show("Confirm order from " + lines.Rows[0]["Shop"] + "?\n" + total.Text,
+                "Order Confirmation",MessageBoxButtons.YesNo,MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
+            List<string> alerts;
+            string order=shop.Checkout(lines,out alerts);
+            lines.Clear();
             UpdateTotal();
-        }
-
-        private decimal UpdateTotal()
-        {
-            decimal total = cart.AsEnumerable().Sum(row => (decimal)row["totalPrice"]);
-            txtGrandTotal.Text = total.ToString("0.00");
-            return total;
-        }
-
-        private void btnConfirm_Click(object sender, EventArgs e)
-        {
-            if (cart.Rows.Count == 0)
-            {
-                MessageBox.Show("Add a medicine before confirming.");
-                return;
-            }
-
-            DialogResult result = MessageBox.Show(
-                "Are you sure you want to confirm this order?",
-                "Order Confirmation",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2);
-
-            if (result != DialogResult.Yes) return;
-
-            DataAccess.Orders.Rows.Add(txtOrderId.Text, customer["staffId"], customer["staffName"], UpdateTotal());
-            if (!DataAccess.Save()) return;
-            cart.Clear();
-            ClearAll();
-            MessageBox.Show("Order " + txtOrderId.Text + " confirmed.");
-            txtOrderId.Text = DataAccess.NextId(DataAccess.Orders, "O");
+            quantity.Value=1;
+            if (alerts.Count>0) MessageBox.Show(string.Join("\n",alerts),"Low stock",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            Reload();
+            InvoicePreview.Show(shop,order);
         }
     }
 }

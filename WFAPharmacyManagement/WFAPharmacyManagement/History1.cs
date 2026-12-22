@@ -1,36 +1,24 @@
-using System;
 using System.Data;
-using System.Linq;
 using System.Windows.Forms;
 
 namespace WFAPharmacyManagement
 {
     public partial class History1 : UserControl
     {
-        private string customerId;
+        private Shop shop;
+        private readonly DataGridView orders=Views.Grid();
 
-        public History1()
-        {
-            InitializeComponent();
-            dgvStaffHistory.AutoGenerateColumns = false;
-        }
+        public History1() { InitializeComponent(); }
 
         public void SetCustomer(DataRow user)
         {
-            customerId = user["staffId"].ToString();
-            txtLoggedIn.Text = user["staffName"].ToString();
-            PopulateGridView();
+            shop=new Shop(user);
+            Reload();
         }
 
-        private void PopulateGridView()
+        internal void Reload()
         {
-            dgvStaffHistory.DataSource = DataAccess.Orders.AsEnumerable()
-                .Where(row => row["staffId"].ToString() == customerId).AsDataView();
-        }
-
-        private void btnShowDetails_Click(object sender, EventArgs e)
-        {
-            PopulateGridView();
+            if (shop!=null) orders.DataSource=shop.Orders("");
         }
     }
 }
