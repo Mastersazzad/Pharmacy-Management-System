@@ -136,6 +136,16 @@ namespace WFAPharmacyManagement
                 MessageBox.Show("Add a medicine before confirming.");
                 return;
             }
+
+            DialogResult result = MessageBox.Show(
+                "Are you sure you want to confirm this order?",
+                "Order Confirmation",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2);
+
+            if (result != DialogResult.Yes) return;
+
             DataAccess.Orders.Rows.Add(txtOrderId.Text, customer["staffId"], customer["staffName"], UpdateTotal());
             if (!DataAccess.Save()) return;
             cart.Clear();
