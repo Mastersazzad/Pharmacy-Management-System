@@ -81,6 +81,13 @@ If you connected to a different instance in SSMS, replace only `localhost` with 
 
 If the app cannot open local data, close any other running copy and check that your Windows account can access `PharmacyManagement` on the instance specified in `App.config`.
 
-## Credits
+## Project team
+
+- Mirza Abdur Razzak Sadaf
+- Tahmid Ul Islam
+- Sajjad Al Zaber
+- Julia Akter
+
+## Original project
 
 Adapted from coursework at American International University-Bangladesh.
