@@ -55,6 +55,11 @@ namespace WFAPharmacyManagement
             minimum.Text="5";
         }
 
+        private void OpenReviews()
+        {
+            list.OpenReviews(shop);
+        }
+
         private void Edit()
         {
             editing=Views.Selected(list.Grid);

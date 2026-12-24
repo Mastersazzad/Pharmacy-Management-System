@@ -75,16 +75,7 @@ namespace WFAPharmacyManagement
 
         private void OpenReviews()
         {
-            DataRow medicine = Views.Selected(list.Grid);
-            DataTable items = new DataTable();
-            items.Columns.Add("ID");
-            items.Columns.Add("Item");
-            items.Rows.Add(medicine["ID"], medicine["Medicine"] + " / " + medicine["Shop"]);
-
-            using (ReviewForm form = new ReviewForm(shop, items))
-            {
-                form.ShowDialog(FindForm());
-            }
+            list.OpenReviews(shop);
         }
     }
 }

@@ -59,17 +59,23 @@ namespace WFAPharmacyManagement
             panel.Dock = DockStyle.Fill;
             panel.Padding = new Padding(14);
             panel.ColumnCount = 1;
-            panel.RowCount = 8;
             panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
             AddRow(panel, Views.Row(title, lblAverage), 44);
             AddRow(panel, cmbMedicine, 36);
             AddRow(panel, dgvReviews, 0);
             AddRow(panel, lblStatus, 32);
-            AddRow(panel, Views.Row(Views.Caption("Your review"), cmbRating), 35);
-            AddRow(panel, txtReview, 86);
-            AddRow(panel, Views.Row(Views.Caption("Avoid sharing personal or medical details."), lblCount), 28);
-            AddRow(panel, Views.Row(btnSave, btnDelete, btnClose), 42);
+            if (shop.Customer)
+            {
+                AddRow(panel, Views.Row(Views.Caption("Your review"), cmbRating), 35);
+                AddRow(panel, txtReview, 86);
+                AddRow(panel, Views.Row(Views.Caption("Avoid sharing personal or medical details."), lblCount), 28);
+                AddRow(panel, Views.Row(btnSave, btnDelete, btnClose), 42);
+            }
+            else
+            {
+                AddRow(panel, btnClose, 42);
+            }
 
             Controls.Add(panel);
             Load += ReviewForm_Load;
@@ -77,6 +83,7 @@ namespace WFAPharmacyManagement
 
         private void AddRow(TableLayoutPanel panel, Control control, int height)
         {
+            panel.RowCount++;
             // The grid fills the space left by the fixed-height rows.
             if (height == 0)
                 panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));

@@ -155,6 +155,20 @@ namespace WFAPharmacyManagement
             box.SelectedIndex = previous == null ? 0 : Math.Max(0,box.Items.IndexOf(previous));
         }
 
+        internal void OpenReviews(Shop shop)
+        {
+            DataRow medicine = Views.Selected(Grid);
+            DataTable items = new DataTable();
+            items.Columns.Add("ID");
+            items.Columns.Add("Item");
+            items.Rows.Add(medicine["ID"], medicine["Medicine"] + " / " + medicine["Shop"]);
+
+            using (ReviewForm form = new ReviewForm(shop, items))
+            {
+                form.ShowDialog(Grid.FindForm());
+            }
+        }
+
         internal int Load(Shop shop)
         {
             items = shop.Catalogue();

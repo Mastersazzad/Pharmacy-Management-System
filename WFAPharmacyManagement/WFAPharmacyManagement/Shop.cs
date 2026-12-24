@@ -191,13 +191,19 @@ namespace WFAPharmacyManagement
 
         internal DataTable Feedback(string medicineId)
         {
-            if (!Customer) throw new UnauthorizedAccessException();
+            string sql = @"SELECT CASE WHEN r.staffId = @me THEN 'You' ELSE 'Customer' END AS Reviewer,
+                                  r.rating AS Rating, r.reviewText AS Review, r.createdUtc AS Posted
+                           FROM dbo.Reviews r
+                           JOIN dbo.Medicines m ON m.medicineId = r.medicineId
+                           WHERE r.medicineId = @p0";
 
-            string sql = @"SELECT CASE WHEN staffId = @me THEN 'You' ELSE 'Customer' END AS Reviewer,
-                                  rating AS Rating, reviewText AS Review, createdUtc AS Posted
-                           FROM dbo.Reviews
-                           WHERE medicineId = @p0
-                           ORDER BY createdUtc DESC, reviewId DESC";
+            // Shop owners can only see reviews for their own medicines.
+            if (Role == "Admin")
+            {
+                sql += " AND m.ownerId = @me";
+            }
+
+            sql += " ORDER BY r.createdUtc DESC, r.reviewId DESC";
 
             return Run(sql, medicineId);
         }

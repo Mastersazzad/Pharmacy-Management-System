@@ -24,7 +24,7 @@ A C# Windows Forms application for managing shop inventory, ordering medicines, 
 
 ## Inventory and shop access
 
-Select **Medicine** to search the catalogue. Use **New** to add a medicine or **Edit selected** to change its details. **Delete** removes it from sale and retains past invoices. The app highlights quantities below the minimum in red. Shop permissions apply within the application.
+Select **Medicine** to search the catalogue. Use **New** to add a medicine or **Edit selected** to change its details. **Delete** removes it from sale and retains past invoices. The app highlights quantities below the minimum in red. Select a medicine and click **Reviews** to read customer comments and see the average rating. Shop owners can view reviews for their own medicines. The Super Admin can view reviews across all shops. Both views are read-only.
 
 | Super Admin accounts | Shop inventory |
 | --- | --- |

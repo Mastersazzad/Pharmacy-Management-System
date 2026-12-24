@@ -12,8 +12,8 @@ namespace WFAPharmacyManagement
 
         internal ReviewForm(Shop session, DataTable medicines)
         {
-            InitializeComponent();
             shop = session;
+            InitializeComponent();
             cmbMedicine.DisplayMember = "Item";
             cmbMedicine.ValueMember = "ID";
             cmbMedicine.DataSource = medicines;
@@ -73,6 +73,12 @@ namespace WFAPharmacyManagement
             {
                 double average = (double)total / count;
                 lblAverage.Text = average.ToString("0.0") + " / 5    |    Reviews: " + count;
+            }
+
+            if (!shop.Customer)
+            {
+                lblStatus.Text = "Customer reviews are read-only.";
+                return;
             }
 
             bool purchased = shop.Bought(medicineId);
