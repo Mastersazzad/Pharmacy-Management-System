@@ -63,7 +63,7 @@ erDiagram
 
 The [project report](docs/Project_Report.pdf), [original schema](docs/diagrams/sql-schema.png) and [navigation diagram](docs/diagrams/ui-navigation.png) describe earlier versions. Use the SQL script above for the current schema.
 
-## Project team
+## Project Team
 
 
 - Mirza Abdur Razzak Sadaf
