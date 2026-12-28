@@ -125,6 +125,16 @@ namespace WFAPharmacyManagement
                 MessageBox.Show("Choose a password of at least 8 characters.");
                 return false;
             }
+            if (id.Any(char.IsWhiteSpace))
+{
+    MessageBox.Show("User ID cannot contain spaces.");
+    return false;
+}
+if (!keepPassword && (!password.Any(char.IsLetter) || !password.Any(char.IsDigit)))
+{
+    MessageBox.Show("Password must contain at least one letter and one number.");
+    return false;
+}
             return true;
         }
 
